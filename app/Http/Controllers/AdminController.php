@@ -15,11 +15,11 @@ class AdminController extends Controller
         $activeListings = Annonce::where('status' , 'active')->count();
         $soldListings = Annonce::where('status' , 'sold')->count();
 
-        $activeBoosts = Annonce::where('is_boosted' , true)->count();
+        $activeBoosts = Annonce::where('status', 'active')->where('boosted_until', '>', now())->count();
 
 
         $newestMembers = User::latest()->limit(2)->get();
-        $newestAnnonces = Annonce::latest()->limit(2)->get();
+        $newestAnnonces = Annonce::with(['images', 'user', 'category'])->latest()->limit(2)->get();
 
 
         return view('adminStats' , compact('users' , 'activeListings' , 'soldListings' , 'activeBoosts' , 'newestMembers' , 'newestAnnonces'));
@@ -35,26 +35,28 @@ class AdminController extends Controller
     public function ban($id){
         $user = User::findOrFail($id);
 
+        abort_if($user->is_admin, 403);
         $user->update([
             'is_banned' => true
         ]);
 
-        return back();
+        return back()->with('status', 'User suspended.');
     }
 
 
     public function unban($id){
         $user = User::findOrFail($id);
 
+        abort_if($user->is_admin, 403);
         $user->update([
             'is_banned' => false
         ]);
 
-        return back();
+        return back()->with('status', 'Account restored.');
     }
 
     public function annonces(){
-        $annonces = Annonce::latest()->paginate(10);
+        $annonces = Annonce::with(['images', 'user', 'category'])->latest()->paginate(10);
 
         return view('adminAnnonces' , compact('annonces'));
     }
@@ -66,7 +68,7 @@ class AdminController extends Controller
             'status' => 'suspended'
         ]);
 
-        return back();
+        return back()->with('status', 'Listing suspended.');
     }
 
     public function annonceActivate($id){
@@ -76,7 +78,7 @@ class AdminController extends Controller
             'status' => 'active'
         ]);
 
-        return back();
+        return back()->with('status', 'Listing restored.');
     }
 
     public function annonceDelete($id){
@@ -84,11 +86,11 @@ class AdminController extends Controller
 
         $annonce->delete();
 
-        return back();
+        return back()->with('status', 'Listing deleted.');
     }
 
     public function reports(){
-        $reports = Report::latest()->paginate(10);
+        $reports = Report::with(['user', 'annonce'])->latest()->paginate(10);
 
         return view('adminReports' , compact('reports'));
     }
@@ -100,6 +102,6 @@ class AdminController extends Controller
             'status' => 'resolved'
         ]);
 
-        return back();
+        return back()->with('status', 'Report resolved.');
     }
 }

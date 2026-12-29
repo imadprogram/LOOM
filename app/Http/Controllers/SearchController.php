@@ -7,6 +7,54 @@ use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
+    public function discover(Request $request)
+    {
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'category' => 'nullable|integer|min:1',
+            'city' => 'nullable|string|max:255',
+            'min' => 'nullable|numeric|min:0',
+            'max' => 'nullable|numeric|min:0',
+            'sort' => 'nullable|in:newest,low,high',
+            'saved' => ['nullable', 'string', 'max:8000', 'regex:/^\d+(,\d+)*$/'],
+        ]);
+
+        $query = Annonce::where('status', 'active');
+        $cities = (clone $query)->distinct()->orderBy('location')->pluck('location');
+        $categories = \App\Models\Category::orderBy('id')->get();
+        $unread = \App\Models\Message::where('receiver_id', $request->user()->id)
+            ->where('is_read', false)->exists();
+
+        if ($request->filled('q')) {
+            $term = '%'.$filters['q'].'%';
+            $query->where(fn ($q) => $q->whereLike('title', $term)->orWhereLike('description', $term));
+        }
+        if ($request->filled('saved')) {
+            $query->whereIntegerInRaw('id', explode(',', $filters['saved']));
+        }
+        if ($request->filled('category')) {
+            $query->where('category_id', $filters['category']);
+        }
+        if ($request->filled('city')) {
+            $query->where('location', $filters['city']);
+        }
+        if ($request->filled('min')) {
+            $query->where('price', '>=', $filters['min']);
+        }
+        if ($request->filled('max')) {
+            $query->where('price', '<=', $filters['max']);
+        }
+        if (in_array($filters['sort'] ?? null, ['low', 'high'])) {
+            $query->orderBy('price', $filters['sort'] === 'low' ? 'asc' : 'desc');
+        } else {
+            $query->orderByRaw('CASE WHEN boosted_until > CURRENT_TIMESTAMP THEN 1 ELSE 0 END DESC');
+        }
+
+        $annonces = $query->with('images')->latest()->orderByDesc('id')->paginate(20)->withQueryString();
+
+        return view('home', compact('annonces', 'cities', 'categories', 'unread'));
+    }
+
     public function landing(Request $request)
     {
         $filters = $request->validate([
@@ -57,32 +105,6 @@ class SearchController extends Controller
 
     public function search(Request $request)
     {
-        $word = $request->input('q', '');
-        $categoryId = $request->input('category', '');
-
-        $result = [];
-        $categories = \App\Models\Category::all();
-
-        if (! empty($word) || ! empty($categoryId)) {
-            $query = Annonce::where('status', 'active');
-
-            if (! empty($word)) {
-                $query->where(function ($q) use ($word) {
-                    $q->where('title', 'LIKE', '%'.$word.'%')->orWhere('description', 'LIKE', '%'.$word.'%');
-                });
-            }
-
-            if (! empty($categoryId)) {
-                $query->where('category_id', $categoryId);
-            }
-
-            $result = $query->with(['user', 'images', 'category'])
-                // CASE forces boosted (1) to show before normal/NULLs (0) in PostgreSQL
-                ->orderByRaw('CASE WHEN boosted_until > NOW() THEN 1 ELSE 0 END DESC')
-                ->latest()
-                ->paginate(12);
-        }
-
-        return view('search', ['annonces' => $result, 'query' => $word, 'categories' => $categories, 'selectedCategory' => $categoryId]);
+        return redirect()->route('discover', $request->only(['q', 'city', 'category', 'sort', 'min', 'max', 'page']));
     }
 }

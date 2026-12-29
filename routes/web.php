@@ -26,12 +26,7 @@ Route::get('/banned', function () {
 
 Route::middleware('auth', 'banned')->group(function () {
 
-    Route::get('/home', function () {
-        // CASE forces boosted (1) to show before normal/NULLs (0) in PostgreSQL
-        $annonces = Annonce::with(['user', 'images'])->orderByRaw('CASE WHEN boosted_until > NOW() THEN 1 ELSE 0 END DESC')->latest()->paginate(20);
-
-        return view('home', compact('annonces'));
-    });
+    Route::get('/home', [SearchController::class, 'discover'])->name('discover');
 
     Route::get('/profile', function () {
         return view('profile');
@@ -66,6 +61,8 @@ Route::middleware('auth', 'banned')->group(function () {
     Route::get('/boost/success/{id}', [BoostController::class, 'success'])->name('boost.success');
 
     Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::post('/messages/read/{sender}/{through}', [MessageController::class, 'markRead'])
+        ->whereNumber(['sender', 'through'])->name('messages.read');
     Route::post('/messages', [MessageController::class, 'store'])->name('messages.store');
 
     Route::post('/reports/{id}', [ReportController::class, 'store'])->name('report.product');

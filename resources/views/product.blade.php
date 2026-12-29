@@ -1,160 +1,111 @@
-@extends('layouts.app')
+@extends('layouts.market')
+
+@section('title', $annonce->title)
+@push('market-head')
+    <script src="/discover/chat-transition.js?v=2"></script>
+    <link rel="stylesheet" href="/discover/product.css">
+    <link rel="preload" as="image" href="{{ $annonce->coverUrl() }}">
+    <script>
+        window.addEventListener('pagereveal', event => {
+            if (event.viewTransition) document.documentElement.dataset.morph = 'native';
+        }, { once: true });
+    </script>
+    <script defer src="/discover/product.js?v=4"></script>
+@endpush
 
 @section('content')
-    <div class="max-w-7xl mx-auto p-4 md:p-10">
-        <!-- Back Button -->
-        <a href="/home"
-            class="inline-flex items-center gap-2 text-gray-500 hover:text-[#52c6be] font-bold mb-8 transition-colors group">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"
-                class="w-5 h-5 group-hover:-translate-x-1 transition-transform">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-            </svg>
-            Back to Discover
-        </a>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
-            <!-- Product Image Section -->
-            <div class="flex flex-col gap-6">
-                <!-- Main Image Container -->
-                <div
-                    class="relative group rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 bg-white md:p-4 aspect-square">
-                    <div class="w-full h-full rounded-[1.5rem] overflow-hidden relative">
-                        <img id="mainImage" src="{{ asset('storage/' . $annonce->images->first()->file_path) }}"
-                            alt="{{ $annonce->title }}"
-                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                    </div>
-                </div>
-
-                <!-- Thumbnails Gallery -->
-                <div class="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+    @php
+        $owner = auth()->id() === $annonce->user_id;
+        $seller = $annonce->user;
+        $count = $annonce->images->count();
+        $canReport = !$owner && !auth()->user()->is_admin;
+    @endphp
+    <a class="back" href="{{ route('discover') }}"><x-discover-icon name="back"/> Back to Discover</a>
+    <div class="product">
+        <section class="gallery" aria-label="Product photos">
+            <button class="hero-image" aria-label="Expand photo" aria-haspopup="dialog">
+                <img id="mainImage" style="view-transition-name:listing-{{ $annonce->id }}" fetchpriority="high"
+                     src="{{ $annonce->coverUrl() }}" alt="{{ $annonce->title }}">
+                <span class="expand"><x-discover-icon name="expand"/></span>
+                @if($count > 1)<span class="counter" aria-live="polite">1 / {{ $count }}</span>@endif
+            </button>
+            @if ($count > 1)
+                <div class="thumbs">
                     @foreach ($annonce->images as $image)
-                        <div
-                            class="w-24 h-24 flex-shrink-0 rounded-2xl overflow-hidden border-2 border-transparent hover:border-[#52c6be] transition-all cursor-pointer shadow-sm active:scale-95">
-                            <img src="{{ asset('storage/' . $image->file_path) }}" onclick="changeMainImage(this.src)"
-                                class="w-full h-full object-cover" alt="Thumbnail">
-                        </div>
+                        <button aria-label="Photo {{ $loop->iteration }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                            <img src="{{ asset('storage/'.$image->file_path) }}" alt="">
+                        </button>
                     @endforeach
                 </div>
+            @endif
+        </section>
+
+        <section class="info" aria-label="Listing details">
+            <div class="actions">
+                <a href="{{ route('discover', ['category' => $annonce->category_id]) }}">
+                    <x-discover-icon :name="$annonce->category->name"/>{{ $annonce->category->name }}
+                </a>
+                <button class="save" data-id="{{ $annonce->id }}" aria-label="Save listing" aria-pressed="false"><x-discover-icon name="heart"/></button>
+                <button id="share" aria-label="Share listing"><x-discover-icon name="share"/></button>
+                <output id="share-status"></output>
             </div>
-
-            <!-- Product Details Section -->
-            <div class="flex flex-col py-2 lg:py-6">
-                <div class="flex-1">
-                    <div class="flex items-center gap-3 mb-6">
-                        <span
-                            class="border border-gray-200 text-gray-500 px-4 py-1.5 rounded-full font-bold text-xs uppercase tracking-wider">{{ $annonce->category->name }}</span>
-
-                    </div>
-
-                    <h1 class="text-4xl md:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
-                        {{ $annonce->title }}</h1>
-                    <div class="flex items-center justify-between mb-8">
-                        <p class="text-4xl font-black text-[#52c6be]">{{ $annonce->price }}€</p>
-                        <div class="flex items-center gap-2 text-gray-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                                stroke="currentColor" class="w-4 h-4">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M11.412 15.655L9.75 21.75l3.745-4.012M9.257 13.5H3.75l2.659-2.849m2.048-2.191L10.25 2.25l3.745 4.012M14.5 13.5h5.75l-2.659 2.849m-2.048 2.191l-1.793 1.921" />
-                            </svg>
-                            <span class="text-xs font-bold uppercase tracking-tighter">Verified Link</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4 mb-8">
-                        <div class="p-4 bg-gray-50/50 rounded-2xl border border-gray-100">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Listed</p>
-                            <p class="text-sm font-black text-gray-900">{{ $annonce->created_at->diffForHumans() }}</p>
-                        </div>
-                        <div class="p-4 bg-gray-50/50 rounded-2xl border border-gray-100">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Found in</p>
-                            <p class="text-sm font-black text-gray-900">{{ $annonce->location }}</p>
-                        </div>
-                    </div>
-
-                    <h3 class="font-bold text-gray-900 text-xl mb-4">Description</h3>
-                    <p class="text-gray-500 leading-relaxed text-lg mb-8">
-                        {{ $annonce->description }}
-                    </p>
-
-                    <div class="flex flex-col sm:flex-row gap-4 mb-10 mt-auto">
-                        @if (auth()->id() !== $annonce->user_id)
-                            <a href="{{ route('messages.index', ['user_id' => $annonce->user_id, 'annonce_id' => $annonce->id]) }}"
-                                class="flex-1 flex justify-center items-center h-14 bg-[#52c6be] hover:bg-[#3fad9e] shadow-lg shadow-[#52c6be]/20 rounded-full text-white font-bold text-lg transition-all hover:-translate-y-0.5">
-                                Message Seller
-                            </a>
-
-                            @if (!auth()->user()->is_admin)
-                                <button id="report-button"
-                                    class="flex-1 flex justify-center items-center h-14 bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/20 rounded-full text-white font-bold text-lg transition-all hover:-translate-y-0.5"
-                                    onclick="showReportForm()">
-                                    Report Product
-                                </button>
-                            @endif
-                        @endif
-                    </div>
-
-                    <!-- Seller Info -->
-                    <div
-                        class="p-6 bg-gray-50/50 rounded-3xl flex items-center justify-between border border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer group">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-md relative">
-                                <img src="https://api.dicebear.com/7.x/identicon/svg?seed=anytext"
-                                    class="w-full h-full object-cover">
-                            </div>
-                            <div>
-                                <p
-                                    class="font-bold text-gray-900 leading-tight group-hover:text-[#52c6be] transition-colors">
-                                    {{ $annonce->user->first_name }}</p>
-                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-tight mt-0.5">Member since
-                                    {{ $annonce->user->created_at->format('M Y') }}</p>
-                            </div>
-                        </div>
-                    </div>
+            <h1>{{ $annonce->title }}<span aria-hidden="true">✦</span></h1>
+            <p class="price">{{ number_format($annonce->price, $annonce->price == floor($annonce->price) ? 0 : 2) }} €</p>
+            <p class="metadata"><x-discover-icon name="pin"/> {{ $annonce->location }} · {{ $annonce->created_at?->diffForHumans() }}</p>
+            <div class="description">
+                <h2>Description</h2>
+                <p>{{ $annonce->description }}</p>
+            </div>
+            <div class="seller">
+                <b aria-hidden="true">{{ mb_substr($seller->first_name, 0, 1) }}{{ mb_substr($seller->last_name, 0, 1) }}</b>
+                <div><h2>{{ $seller->first_name }}</h2>
+                    @if($seller->created_at)<p>Member since {{ $seller->created_at->format('M Y') }}</p>@endif
                 </div>
             </div>
+            @if($owner)
+                <a class="primary" href="{{ route('edit.listing', $annonce->id) }}">Edit listing</a>
+            @else
+                <a class="primary"
+                   href="{{ route('messages.index', ['user_id'=>$annonce->user_id, 'annonce_id'=>$annonce->id]) }}">
+                    <x-discover-icon name="chat"/> Message seller
+                </a>
+            @endif
+            @if($canReport)
+                <button id="report" aria-haspopup="dialog"><x-discover-icon name="flag"/> Report listing</button>
+            @endif
+        </section>
+    </div>
 
-            {{-- report form --}}
-            {{-- dialoge dyal daisyUi for showing katrdha modal --}}
-            <dialog id="reportForm" class="modal">
-                <div class="modal-box bg-white rounded-3xl p-8">
-                    <h3 class="font-black text-2xl mb-4">Report listing</h3>
-                    <form action="{{ route('report.product', $annonce->id) }}" method="POST" class="mt-6">
-                        @csrf
-                        <div class="mb-4">
-                            <label for="reason" class="block text-gray-700 font-bold mb-2">Reason for Reporting:</label>
-                            <textarea id="reason" name="reason" rows="4" required maxlength="1000"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:ring-[#52c6be]/50"></textarea>
-                            @error('reason')
-                                <p class="text-red-500 text-xs font-bold mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        <button type="submit"
-                            class="px-6 py-2 bg-red-500 hover:bg-red-600 text-white font-bold rounded-md transition-colors">
-                            Submit Report
-                        </button>
-                    </form>
-                </div>
-                {{-- u can't see it cuz this form daisyui when clickin outside the modal it closes --}}
-                <form method="dialog" class="modal-backdrop">
-                    <button>close</button>
-                </form>
-            </dialog>
+    @if($similar->isNotEmpty())
+        <section class="similar">
+            <h2>Similar <em>finds.</em> <span aria-hidden="true">✦</span></h2>
+            <div class="grid">
+                @foreach($similar as $item)
+                    @include('components.listing-card', ['index' => $loop->index])
+                @endforeach
+            </div>
+        </section>
+    @endif
 
-            <script>
-                function showReportForm() {
-                    // daisyUi way to show a dialog
-                    document.getElementById('reportForm').showModal()
-                }
-
-                @if ($errors->has('reason'))
-                    showReportForm()
-                @endif
-
-
-                // script for changing display on the main image
-                function changeMainImage(newSrc) {
-                    document.getElementById('mainImage').src = newSrc;
-                }
-            </script>
-        </div>
-    @endsection
+    <dialog id="viewer" aria-label="Expanded photos">
+        <form method="dialog"><button aria-label="Close gallery" autofocus>×</button></form>
+        @if($count > 1)<button class="previous" aria-label="Previous photo">‹</button>@endif
+        <img alt="{{ $annonce->title }}">
+        @if($count > 1)<button class="next" aria-label="Next photo">›</button>@endif
+    </dialog>
+    @if($canReport)
+        <dialog id="reportForm" aria-labelledby="report-title">
+            <div class="heading">
+                <h2 id="report-title">Report listing</h2>
+                <form method="dialog"><button aria-label="Close report">×</button></form>
+            </div>
+            <form action="{{ route('report.product', $annonce->id) }}" method="post">
+                @csrf
+                <label for="reason">Reason for reporting</label>
+                <textarea id="reason" name="reason" rows="5" required maxlength="1000">{{ old('reason') }}</textarea>
+                @error('reason')<p role="alert">{{ $message }}</p>@enderror
+                <button class="apply">Submit report</button>
+            </form>
+        </dialog>
+    @endif
+@endsection

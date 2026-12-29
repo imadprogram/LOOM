@@ -1,68 +1,53 @@
-@extends('layouts.app')
+@extends('layouts.market')
+
+@push('market-head')
+    <script defer src="/discover/feed.js?v=4"></script>
+@endpush
 
 @section('content')
-    <div class="max-w-6xl mx-auto p-4 md:p-8">
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
-            <div>
-                <h2 class="text-4xl font-black text-gray-900 tracking-tight">
-                    Discover
-                </h2>
-                <p class="text-gray-500 mt-1 font-medium">Explore the best items from our community</p>
-            </div>
-            <div
-                class="bg-[#52c6be]/10 text-[#52c6be] px-4 py-2 rounded-full font-bold text-sm whitespace-nowrap self-start sm:self-auto">
-                {{ $annonces->where('status', 'active')->count() }} Items
-            </div>
+    <div class="heading">
+        <h1>Discover <em>{{ request()->filled('saved') ? 'saved.' : 'nearby.' }}</em><span aria-hidden="true">✦<sup>✦</sup></span></h1>
+        <div class="tools">
+            <x-feed-dropdown name="sort" label="Sort listings" :options="['newest' => 'Newest first', 'low' => 'Price low to high', 'high' => 'Price high to low']" />
+            <button id="filters" aria-haspopup="dialog"><x-discover-icon name="filters"/> Filters {{ request()->anyFilled(['min','max']) ? '•' : '' }}</button>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            @forelse($annonces as $annonce)
-                @if ($annonce->status === 'active')
-                    <div
-                        class="group bg-white rounded-3xl overflow-hidden shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-gray-100 hover:-translate-y-1 hover:shadow-[0_12px_30px_-4px_rgba(82,198,190,0.15)] transition-all duration-300">
-                        <figure class="relative aspect-[4/3] overflow-hidden bg-gray-100 flex items-center justify-center">
-                            @if ($annonce->images->isNotEmpty())
-                                <img src="{{ asset('storage/' . $annonce->images->first()->file_path) }}" alt="Product"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            @else
-                                <span class="text-gray-400 font-bold">No Image</span>
-                            @endif
-                        </figure>
-                        <div class="p-6">
-                            <div class="flex justify-between items-start mb-2">
-                                <h3
-                                    class="text-xl font-bold text-gray-900 leading-tight group-hover:text-[#52c6be] transition-colors line-clamp-1">
-                                    {{ $annonce->title }}</h3>
-                                <span
-                                    class="text-lg font-black text-[#52c6be] whitespace-nowrap ml-4">{{ $annonce->price }}€</span>
-                            </div>
-                            <p class="text-gray-500 text-sm mb-6 line-clamp-2">{{ $annonce->description }}</p>
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <div
-                                        class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden text-center flex items-center justify-center text-xs font-bold text-gray-400 uppercase">
-                                        {{ substr($annonce->user->first_name ?? 'U', 0, 1) }}
-                                    </div>
-                                    <span
-                                        class="text-sm font-medium text-gray-600 truncate max-w-[100px]">{{ $annonce->user->first_name ?? 'Unknown' }}</span>
-                                </div>
-                                <a href="{{ route('product.details', $annonce->id) }}"
-                                    class="text-sm font-bold text-white bg-[#52c6be] hover:bg-[#3fad9e] shadow-sm hover:shadow px-5 py-2 rounded-full transition-all inline-block">View</a>
-                            </div>
-                        </div>
-                    </div>
-                @endif
+    </div>
+    <div class="categories" aria-label="Categories" role="group">
+        <div class="track">
+            <button data-category="" aria-pressed="{{ request()->filled('category') ? 'false' : 'true' }}"><x-discover-icon name="grid"/>All items</button>
+            @foreach($categories as $category)
+                <button data-category="{{ $category->id }}" aria-pressed="{{ request('category') == $category->id ? 'true' : 'false' }}">
+                    <x-discover-icon :name="$category->name"/>
+                    {{ ['Fashion & Style'=>'Fashion','Home & Furniture'=>'Furniture','Sports & Outdoors'=>'Sports'][$category->name] ?? $category->name }}
+                </button>
+            @endforeach
+        </div>
+    </div>
+    <dialog aria-labelledby="filter-title">
+        <div class="heading"><h2 id="filter-title">Filters</h2><button id="close" aria-label="Close filters">×</button></div>
+        <label>Minimum price (€)<input name="min" form="browse" type="number" min="0" step="0.01" placeholder="0" value="{{ request('min') }}"></label>
+        <label>Maximum price (€)<input name="max" form="browse" type="number" min="0" step="0.01" placeholder="Any" value="{{ request('max') }}"></label>
+        <button form="browse" class="apply">Show results</button>
+        <a href="/home">Clear all filters</a>
+    </dialog>
+    <div id="results" aria-live="polite">
+        <div class="grid">
+            @forelse($annonces as $item)
+                @include('components.listing-card', ['index' => $loop->index])
             @empty
-                <div class="col-span-1 sm:col-span-2 lg:col-span-3 text-center py-20">
-                    <p class="text-gray-500 text-lg font-medium">No items found. Be the first to <a href="/sell"
-                            class="text-[#52c6be] hover:underline">sell something</a>!</p>
+                <div class="empty">
+                    <h2>{{ request()->filled('saved') ? 'No saved items here yet' : 'No listings found' }}</h2>
+                    <p>{{ request()->filled('saved') ? 'Tap a heart to save a listing on this device.' : 'Try a different search or clear your filters.' }}</p>
+                    <a href="/home">Browse all items</a>
                 </div>
             @endforelse
         </div>
-
-        <!-- Pagination -->
-        <div class="mt-12 flex justify-center">
-            {{ $annonces->links() }}
-        </div>
+        @if($annonces->hasPages())
+            <div class="pages">
+                @if($annonces->previousPageUrl())<a href="{{ $annonces->previousPageUrl() }}">← Previous</a>@endif
+                {{ $annonces->currentPage() }} / {{ $annonces->lastPage() }}
+                @if($annonces->nextPageUrl())<a href="{{ $annonces->nextPageUrl() }}">Next →</a>@endif
+            </div>
+        @endif
     </div>
 @endsection

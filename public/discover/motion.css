@@ -1,0 +1,35 @@
+@media(prefers-reduced-motion:no-preference) {
+    @view-transition { navigation:auto }
+    ::view-transition-group(*) { animation-duration:.48s; animation-timing-function:cubic-bezier(.2,.75,.22,1) }
+    ::view-transition-group(root) { animation-duration:.25s }
+    ::view-transition-image-pair(*) { overflow:clip; border-radius:17px }
+    ::view-transition-image-pair(root) { border-radius:0 }
+    /* Keep the category mask live while listing images morph. */
+    .categories { view-transition-name:category-strip }
+    ::view-transition-old(category-strip) { display:none }
+    ::view-transition-new(category-strip) { animation:none; mix-blend-mode:normal }
+    ::view-transition-old(*),::view-transition-new(*) { height:100%; object-fit:cover }
+    #results:not(.morphing) .grid article { animation:appear .48s var(--delay) backwards }
+}
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation:none!important; transition:none!important; view-transition-name:none!important }
+}
+@media(prefers-reduced-motion:no-preference) {
+    header:has(.bar) { view-transition-name:market-header }
+    ::view-transition-group(market-header) { z-index:3 }
+    ::view-transition-image-pair(market-header) { border-radius:0 }
+    /* The conversation enters at its final size. Only the photo travels. */
+    ::view-transition-group(seller-chat) { z-index:1; animation-duration:.32s }
+    ::view-transition-old(seller-chat) { animation:chat-out .16s ease-in both }
+    ::view-transition-new(seller-chat) { animation:chat-in .26s .06s ease-out both }
+    #mainImage,.listing img { view-transition-class:product-photo }
+    html.from-chat .info>.primary { animation:none }
+
+    .similar .photo:not(.opening),.opening-listing .photo:not(.opening),.opening-listing #mainImage {
+        view-transition-name:none!important;
+    }
+    .photo { view-transition-class:product-photo }
+    ::view-transition-group(.product-photo) { z-index:2; animation-duration:.6s; animation-timing-function:cubic-bezier(.2,.8,.2,1) }
+}
+@keyframes chat-out { to { opacity:0 } }
+@keyframes chat-in { from { opacity:0; transform:translateY(10px) } }

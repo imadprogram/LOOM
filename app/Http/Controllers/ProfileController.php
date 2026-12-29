@@ -8,21 +8,21 @@ class ProfileController extends Controller
 {
     public function update(Request $request){
         $validated = $request->validate([
-            'first_name' => ['string'],
-            'last_name' => ['string'],
-            'email' => ['email'],
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', \Illuminate\Validation\Rule::unique('users')->ignore($request->user())],
         ]);
 
         $user = auth()->user();
 
         $user->update($validated);
 
-        return back();
+        return back()->with('status', 'Profile saved.');
     }
     
     public function updatePassword(Request $request){
         $validated = $request->validate([
-            'current_password' => ['current_password'],
+            'current_password' => ['required', 'current_password'],
             'new_password' => ['required' ,'confirmed'],
         ]);
 
@@ -32,6 +32,6 @@ class ProfileController extends Controller
             'password' => $validated['new_password'],
         ]);
 
-        return back();
+        return back()->with('status', 'Password updated.');
     }
 }

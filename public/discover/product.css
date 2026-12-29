@@ -1,0 +1,79 @@
+main.wrap { padding-top:clamp(18px,2vw,30px) }
+.back,.actions,.actions a,.metadata,.seller,.primary,#report,.thumbs { display:flex; align-items:center; gap:10px }
+.back { width:fit-content; font-weight:600; margin-bottom:clamp(20px,2vw,32px) }
+.back svg { transition:translate .24s }
+.back:hover svg { translate:-4px }
+.back:hover,.actions a:hover { color:var(--blue) }
+.product { display:grid; grid-template-columns:1.35fr 1fr; gap:clamp(30px,4vw,64px); align-items:start }
+.gallery,.info { min-width:0 }
+.hero-image { width:100%; aspect-ratio:1.48; overflow:hidden; position:relative; border-radius:21px; cursor:zoom-in; background:#eee6dd }
+.hero-image img,.thumbs img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit }
+.expand,.counter { position:absolute; border-radius:30px; pointer-events:none }
+.expand { display:grid; place-items:center; top:16px; right:16px; background:white; width:42px; height:42px; transition:scale .25s }
+.hero-image:hover .expand { scale:1.1 }
+.counter { bottom:16px; left:50%; translate:-50%; background:#100f0f9c; color:white; padding:7px 15px; font-size:14px }
+.thumbs { position:relative; overflow-x:auto; padding:4px; margin:12px -4px 0; scrollbar-width:thin }
+.thumbs button { flex:0 0 calc(25% - 8px); border-radius:13px; aspect-ratio:1.6; overflow:hidden; opacity:.72; transition:opacity .22s }
+.thumbs button:is(:hover,[aria-pressed=true]) { opacity:1 }
+.thumbs:after { content:''; position:absolute; pointer-events:none; left:var(--x,4px); width:var(--width,calc(25% - 10px)); top:4px; bottom:4px; outline:3px solid var(--blue); border-radius:13px; transition:left .35s cubic-bezier(.2,.8,.2,1) }
+.info { overflow-wrap:anywhere }
+.actions { position:relative; gap:10px; font-weight:bold }
+.actions a { margin-right:auto }
+.actions a svg { color:var(--blue); width:25px; height:25px }
+.actions button { position:static; flex:none; justify-content:center; width:39px; height:39px; border-radius:13px; border:1px solid #c4bdb7; background:none; box-shadow:none; transition:transform .25s,color .25s }
+.actions button:hover { transform:translateY(-2px); color:var(--blue) }
+#share-status:not(:empty) { position:absolute; right:0; top:110%; padding:10px 14px; border-radius:12px; background:black; color:white; font-size:13px }
+.info h1,.price { font-size:clamp(33px,3.55vw,55px); line-height:1.04; font-weight:1000; letter-spacing:-.065em }
+.info h1 { margin:clamp(16px,1.6vw,24px) 0 10px }
+.price,.similar span { color:var(--blue) }
+.metadata,.seller p,#report { color:#645f5a }
+.metadata { margin:14px 0 0; gap:6px }
+.description { border-block:1px solid var(--line); margin-top:22px; padding:20px 0 }
+.description h2,.seller h2 { letter-spacing:-.045em; font-size:21px }
+.description p { margin-top:9px; line-height:1.55; white-space:pre-line; font-size:16px; color:#302c29 }
+.seller { margin:21px 0; gap:14px }
+.seller b { background:#dfe0ff; color:var(--blue); border-radius:50%; width:49px; height:49px; display:grid; place-items:center; text-transform:uppercase; flex:none }
+.seller p { margin-top:4px; font-size:14px }
+.primary { justify-content:center; width:100%; min-height:54px; background:var(--blue); color:white; font-weight:bold; font-size:18px; border-radius:3em; transition:translate .25s,box-shadow .25s }
+.primary:hover { translate:0 -3px; box-shadow:0 8px 22px #1414ff30 }
+#report { margin:17px 0 0; font-size:14px }
+#report:hover { color:#ba2626 }
+.similar { margin-top:clamp(36px,5vw,76px) }
+.similar>h2 { font-size:clamp(30px,3vw,43px); letter-spacing:-.065em; font-weight:1000; margin-bottom:24px }
+.similar span { font-size:.6em; vertical-align:top }
+#reportForm textarea { width:100%; border:1px solid var(--line); border-radius:14px; padding:14px; resize:vertical; font:inherit; margin-bottom:20px }
+#reportForm label { margin-bottom:10px }
+#reportForm .heading button { font-size:26px }
+#viewer { background:transparent; width:100%; padding:4vw; translate:none; transition:none; overflow:hidden }
+#viewer[open] { display:grid; place-items:center }
+#viewer::backdrop { background:#15110fd9; backdrop-filter:blur(14px) }
+#viewer img { max-width:100%; max-height:85dvh; border-radius:14px; object-fit:contain; cursor:zoom-in; transition:scale .3s; touch-action:pan-y }
+#viewer img.zoom { scale:2; cursor:zoom-out }
+#viewer button { position:absolute; width:44px; height:44px; justify-content:center; font-size:30px; border-radius:50%; background:white; z-index:1 }
+#viewer form { position:absolute; top:18px; right:18px; z-index:2; width:44px }
+.previous { left:16px }
+.next { right:16px }
+@media(min-width:821px) {
+    .gallery { position:sticky; top:24px }
+}
+@media(max-width:820px) {
+    .product { grid-template-columns:100%; gap:24px }
+    .hero-image { aspect-ratio:1.27 }
+    .thumbs { gap:8px }
+    .seller { margin:16px 0 }
+    #viewer>.previous,#viewer>.next { bottom:20px }
+}
+@media(prefers-reduced-motion:no-preference) {
+    .back,.thumbs,.info>*,#viewer[open] img { animation:arrive .52s cubic-bezier(.18,.78,.25,1) backwards }
+    .info>.actions { animation-delay:.12s; z-index:1 }
+    .info>h1 { animation-delay:.18s }
+    .info>.price { animation-delay:.23s }
+    .info>.metadata { animation-delay:.28s }
+    .info>.description,.thumbs { animation-delay:.34s }
+    .info>.seller { animation-delay:.4s }
+    .info>.primary { animation-delay:.46s }
+    .info>#report { animation-delay:.51s }
+    .similar.reveal article { animation:arrive .5s var(--delay) backwards }
+    .similar.waiting article { opacity:0 }
+}
+@keyframes arrive { from { opacity:0; transform:translateY(16px) scale(.985) } }

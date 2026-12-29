@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320">
+<rect width="400" height="320" fill="#e3e3ff"/>
+<g fill="none" stroke="#4444bd" stroke-width="5" stroke-linejoin="round">
+<path d="M160 117h23l8-12h18l8 12h23v56h-80z"/><circle cx="200" cy="143" r="18"/>
+</g><text x="200" y="208" text-anchor="middle" fill="#393974" font-family="sans-serif" font-size="16">No photo yet</text></svg>
