@@ -175,3 +175,64 @@
     .inventory-tools .switches button { transition:color .18s }
 }
 @keyframes check-in { from { opacity:0; transform:scale(.4) rotate(-35deg) } }
+
+@media(max-width:820px) {
+    .studio { min-width:0 }
+    main.wrap:has(.studio) { padding-block:14px 42px }
+    .return-link { min-height:40px; margin-bottom:12px }
+    .studio .page-title { margin-bottom:20px }
+    .studio .page-title h1 { font-size:clamp(29px,7.8vw,37px) }
+    .studio .pill,.settings-nav>*,.admin-tabs a { min-height:41px }
+    .studio .fields :is(input,select,textarea),.inventory-search input,.inventory-search select { font-size:16px }
+    .inventory-search input::placeholder { font-size:13px }
+    .inventory-search select { padding-inline:10px; max-width:46% }
+    .fields,.fields>div,.editor>*,.account-grid>*,.settings-nav,.admin-tabs { min-width:0; max-width:100% }
+    .fields { grid-template-columns:minmax(0,1fr); gap:16px }
+    .admin-tabs,.settings-nav,.switches { scrollbar-width:none; scroll-padding-inline:6px; padding-block:3px }
+    .settings-nav>* { padding:10px; font-size:13px; gap:7px }
+    .admin-body h1,.restricted h1 { overflow-wrap:anywhere }
+    .admin-body .lead { overflow-wrap:anywhere }
+    .admin-row { gap:10px; align-items:center }
+    .admin-row .tag { margin-right:auto }
+    .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .metrics a { font-size:14px; overflow-wrap:anywhere }
+    .metrics b { font-size:29px }
+    .overview>.line { gap:6px; flex-wrap:wrap }
+    .overview>.line a { font-size:13px }
+    .notice { bottom:max(16px,env(safe-area-inset-bottom)); padding:10px 15px }
+}
+@media(max-width:580px) {
+    .page-title .solid { font-size:13px; padding:9px 12px }
+    .inventory-tools { gap:10px; margin-bottom:14px }
+    .switches { gap:1px }
+    .switches button { min-height:39px; gap:4px }
+    .stock .operations { display:grid; grid-template-columns:repeat(3,minmax(0,auto)) 40px; justify-content:stretch }
+    .operations .overflow { grid-column:4 }
+    .operations .pill { width:100%; padding:7px; gap:4px; font-size:13px }
+    .operations .pill .icon { display:none }
+    .operations .overflow summary { justify-content:center }
+    .operations .overflow .menu { top:auto; bottom:110% }
+    .identity h2,.fields h2,.preview>h2 { font-size:22px }
+    .identity { padding-block:12px }
+    .account-grid { gap:14px }
+    .account-grid .fields { padding:18px 16px }
+    .password-link { padding:14px; gap:8px }
+    .password-link .pill { padding-inline:10px; font-size:13px }
+    #photos { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+    #photos>button,#photos>div { aspect-ratio:1.22 }
+    #photos div button { top:4px; right:4px; width:30px; height:30px }
+    #photos div:first-child:after,#photos .make-cover { inset:auto auto 4px 4px; font-size:11px; padding:5px 8px; opacity:1 }
+    .publish { gap:18px }
+    .publish a { padding:12px 0 }
+    .preview .sheet { padding:10px }
+    .restricted { padding:18px }
+    .restricted h1 { font-size:32px }
+}
+@media(max-width:375px) {
+    .stock .operations { display:flex; justify-content:flex-start }
+    .operations .overflow { margin-left:auto }
+    .operations .pill { width:auto; font-size:12px; padding:6px 7px }
+    .admin-row .lead { flex-basis:55% }
+    .password-link .pill { width:100% }
+    .studio .page-title h1 { font-size:28px }
+}

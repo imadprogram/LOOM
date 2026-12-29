@@ -104,3 +104,40 @@ h3,.pages { margin:.7em 0 }
     :root { scroll-behavior:auto }
     * { animation:none!important; transition:none!important }
 }
+
+@media(max-width:740px) {
+    :root { -webkit-text-size-adjust:100% }
+    header { row-gap:8px; column-gap:6px }
+    nav { gap:8px; font-size:clamp(13px,3.6vw,15px) }
+    nav>a,summary,.account>a { display:flex; align-items:center; min-height:38px }
+    summary:after { flex:none }
+    .menu { top:100%; max-height:48dvh; overflow:auto }
+    .menu a { padding:12px; overflow-wrap:anywhere }
+    .hero { margin-top:22px; margin-bottom:24px }
+    .copy p { margin:10px 0 16px }
+    form { max-width:none; gap:6px; padding:5px 6px 5px 12px }
+    input,select { font-size:16px }
+    input::placeholder { font-size:13px }
+    select { width:86px; max-width:24vw }
+    form button { width:39px }
+    .popular { font-size:13px; gap:5px; margin-top:14px; flex-wrap:wrap }
+    .popular a { padding:9px 10px }
+    .scene { margin-top:22px }
+    .heading { margin-bottom:15px; gap:12px }
+    .heading a { flex:none; padding-block:10px }
+    .grid { gap:22px 12px }
+    .photo { border-radius:14px; aspect-ratio:1.18 }
+    article { font-size:13px; line-height:1.4 }
+    h3 { margin:9px 0 4px; font-size:15px; letter-spacing:-.03em; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+    .grid>a { min-width:0 }
+    .save { width:35px; top:7px; right:7px }
+    #guide { margin-top:28px }
+}
+@media(max-width:390px) {
+    .logo { font-size:1.55rem }
+    .account { gap:9px }
+    .sell { padding-inline:10px }
+    .popular a { padding-inline:7px }
+    form>svg,label svg { display:none }
+    input::placeholder { font-size:12px }
+}

@@ -21,15 +21,27 @@ track.append(highlight);
 function showCategory() {
     const active = tabs.find(tab => tab.dataset.category === category.value) || tabs[0];
     for (const tab of tabs) tab.setAttribute('aria-pressed', tab === active);
-    highlight.style.setProperty('--left', active.offsetLeft + 'px');
-    highlight.style.setProperty('--right', (track.offsetWidth - active.offsetLeft - active.offsetWidth) + 'px');
-    const center = active.offsetLeft - (categories.clientWidth - active.offsetWidth) / 2;
+    // Measure in the track's coordinate space, independent of its scroll position.
+    const bounds = track.getBoundingClientRect();
+    const selected = active.getBoundingClientRect();
+    const left = selected.left - bounds.left;
+    highlight.style.setProperty('--left', left + 'px');
+    highlight.style.setProperty('--width', selected.width + 'px');
+    const center = left + selected.width / 2 - categories.clientWidth / 2 + categories.clientLeft
+        + parseFloat(getComputedStyle(categories).paddingLeft);
     categories.scrollTo({ left: center, behavior: motion.matches && track.classList.contains('ready') ? 'smooth' : 'instant' });
 }
 
-showCategory();
-requestAnimationFrame(() => track.classList.add('ready'));
-new ResizeObserver(showCategory).observe(track);
+function fitCategories() {
+    track.classList.remove('ready');
+    showCategory();
+    requestAnimationFrame(() => track.classList.add('ready'));
+}
+fitCategories();
+const categoryResize = new ResizeObserver(fitCategories);
+categoryResize.observe(categories);
+categoryResize.observe(track);
+for (const tab of tabs) categoryResize.observe(tab);
 document.querySelector('#filters').onclick = () => { drawer.returnValue = ''; drawer.showModal(); };
 document.querySelector('#close').onclick = () => drawer.close();
 drawer.addEventListener('close', () => {

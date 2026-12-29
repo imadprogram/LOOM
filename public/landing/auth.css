@@ -97,3 +97,18 @@ small { display:block; margin-top:6px; color:#a21d25 }
     ::view-transition-old(names) { animation-duration: 115ms }
     ::view-transition-new(names) { animation-duration: 160ms; animation-delay: 155ms }
 }
+
+@media(max-width:740px) {
+    body { padding:clamp(20px,5svh,42px) 5%; grid-template-columns:minmax(0,1fr) }
+    section,main,.names>div { min-width:0 }
+    .logo { font-size:1.65rem }
+    h1,.signup h1 { margin:32px 0 24px }
+    input { min-width:0; font-size:16px }
+    form { gap:18px }
+    button[type=submit] { margin-top:6px }
+    small { overflow-wrap:anywhere }
+}
+@media(max-height:550px) {
+    body { padding-block:18px }
+    h1,.signup h1 { margin:18px 0 }
+}

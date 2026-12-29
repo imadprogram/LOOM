@@ -8,7 +8,16 @@
             <h2 title="{{ $item->title }}">{{ $item->title }}</h2>
             <b>{{ number_format($item->price, $item->price == floor($item->price) ? 0 : 2) }} €</b>
         </div>
-        <p><x-discover-icon name="pin"/>{{ $item->location }} · {{ $item->created_at?->diffForHumans() }}</p>
+        <p class="card-meta">
+            <x-discover-icon name="pin"/>
+            <span title="{{ $item->location }}">{{ $item->location }}</span>
+            @if($item->created_at)
+                <time datetime="{{ $item->created_at->toAtomString() }}" aria-label="{{ $item->created_at->diffForHumans() }}">
+                    <span>{{ $item->created_at->diffForHumans() }}</span>
+                    <span>{{ $item->created_at->shortAbsoluteDiffForHumans() }}</span>
+                </time>
+            @endif
+        </p>
     </a>
     <button class="save" data-id="{{ $item->id }}" aria-label="Save {{ $item->title }}" aria-pressed="false"><x-discover-icon name="heart"/></button>
 </article>

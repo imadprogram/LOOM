@@ -286,3 +286,20 @@
         }
     };
 })();
+
+// On phones the virtual keyboard can shrink the visible area without changing 100dvh.
+(() => {
+    const viewport = window.visualViewport;
+    const composer = document.querySelector('#composer');
+    if (!viewport || !composer) return;
+    function fitChat() {
+        const keyboard = innerWidth <= 820 && viewport.scale === 1 && innerHeight - viewport.height > 100;
+        const thread = document.querySelector('#thread');
+        const pinned = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 70;
+        document.body.classList.toggle('keyboard-open', keyboard);
+        if (keyboard) document.body.style.setProperty('--chat-height', viewport.height + 'px');
+        else document.body.style.removeProperty('--chat-height');
+        if (pinned) thread.scrollTop = thread.scrollHeight;
+    }
+    viewport.addEventListener('resize', fitChat);
+})();
