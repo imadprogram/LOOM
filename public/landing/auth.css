@@ -1,0 +1,99 @@
+* { box-sizing:border-box }
+:root { --blue:#1414ff; font:16px Arial,sans-serif; background:#fff9f2; color:#080808 }
+body { margin:0; min-height:100svh; display:grid; place-items:center; padding:32px 5% }
+main { width:min(100%,980px); display:flex; align-items:center; justify-content:space-between }
+.signup { flex-direction:row-reverse }
+section { width:46%; max-width:420px }
+main > img { width:min(47%,52svh); height:auto; border-radius:8%; margin-inline:auto; margin-right:0 }
+.signup img { margin-inline:0 auto }
+a { color:var(--blue); text-decoration:none; font-weight:bold }
+a:hover { text-decoration:underline }
+.logo { display:inline-flex; align-items:center; color:inherit; font-size:1.9rem; letter-spacing:-.07em; font-weight:1000; gap:.32em }
+.logo:hover { text-decoration:none }
+.logo svg { color:var(--blue); width:1.38em; overflow:visible }
+h1 { font-size:min(4.7vw,52px); margin:clamp(32px,6vh,64px) 0 36px; letter-spacing:-.075em; line-height:1; font-weight:1000 }
+em { color:var(--blue); font:bold italic 1.16em 'Times New Roman',serif; letter-spacing:-.06em }
+.signup h1 { margin:32px 0 26px }
+form { display:grid; grid-template-columns:minmax(0,1fr); gap:24px }
+.signup form { gap:17px }
+.names { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+label { display:block; font-size:.94rem; font-weight:bold; margin-bottom:8px }
+input,button { font:inherit; color:inherit }
+input { width:100%; height:48px; border:1px solid #c9c9cf; border-radius:15px; padding:0 16px; background:white }
+:focus-visible { outline:2px solid var(--blue); outline-offset:3px }
+button { cursor:pointer; background:none; border:none }
+button svg { width:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+.password { position:relative }
+.password input { padding-right:52px }
+.password button { position:absolute; inset:0 0 0 auto; width:50px; color:#3a393a }
+.password svg { vertical-align:middle }
+input[type=password] + button .slash { display:none }
+button[type=submit] { display:flex; align-items:center; justify-content:center; gap:8px; background:var(--blue); color:white; font-weight:bold; border-radius:30px; height:50px; margin-top:14px }
+button[type=submit]:hover { background:#0000cc }
+p { text-align:center; color:#515157; margin:24px 0 0 }
+small { display:block; margin-top:6px; color:#a21d25 }
+@media(max-width:900px) {
+    input { padding-inline:11px }
+    .names { gap:10px }
+    .names input::placeholder { font-size:14px }
+}
+@media(max-width:740px) {
+    main > img { display:none }
+    section { width:100%; margin:auto }
+    h1 { font-size:min(9.4vw,48px) }
+}
+@media(max-width:360px) {
+    .names { grid-template-columns:1fr }
+}
+
+/* Match each field across both forms so text keeps its proportions. */
+@media (prefers-reduced-motion: no-preference) {
+
+    main > img { view-transition-name: artwork }
+    .logo { view-transition-name: brand }
+    h1 { view-transition-name: greeting }
+    .names { view-transition-name: names }
+    form > div:has(> #email) { view-transition-name: email }
+    form > div:has(> .password) { view-transition-name: password }
+    button[type=submit] { view-transition-name: submit }
+    section > p { view-transition-name: switch-link }
+
+    ::view-transition-group(*) {
+        animation-duration: 620ms;
+        animation-timing-function: cubic-bezier(.65,0,.2,1);
+    }
+
+    /* The artwork passes in front of the fields as the columns trade places. */
+    ::view-transition-group(artwork) { z-index: 1 }
+    ::view-transition-image-pair(artwork) {
+        overflow: hidden;
+        border-radius: 8%;
+        background: #d9dcff;
+        animation: round-panel 620ms ease-in-out;
+    }
+    ::view-transition-old(artwork) { animation: none; mix-blend-mode: normal }
+    ::view-transition-new(artwork) {
+        mix-blend-mode: normal;
+        animation: reveal-products 340ms 125ms ease-in-out both;
+    }
+
+    ::view-transition-old(names) { animation: fold-names 180ms ease-in both }
+    ::view-transition-new(names) { animation: fold-names 240ms 305ms ease-out reverse both }
+}
+
+@keyframes round-panel {
+    50% { border-radius: 26%; transform: scale(.95) }
+}
+@keyframes reveal-products {
+    from { opacity: 0; transform: scale(1.06) }
+    to { opacity: 1; transform: scale(1) }
+}
+@keyframes fold-names {
+    to { opacity: 0; transform: translateY(-12px) scale(.97) }
+}
+
+@media (max-width:740px) and (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(*) { animation-duration: 340ms }
+    ::view-transition-old(names) { animation-duration: 115ms }
+    ::view-transition-new(names) { animation-duration: 160ms; animation-delay: 155ms }
+}
