@@ -27,7 +27,7 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return redirect('/home');
+        return redirect()->intended('/home');
     }
 
     public function login(Request $request)
@@ -45,7 +45,7 @@ class AuthController extends Controller
                 return redirect('/banned');
             }
             
-            return redirect('/home');
+            return redirect()->intended('/home');
         }
 
         return back()->withErrors([

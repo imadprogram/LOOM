@@ -11,9 +11,7 @@ use App\Http\Controllers\SearchController;
 use App\Models\Annonce;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [SearchController::class, 'landing'])->middleware('banned')->name('landing');
 
 Route::get('/login', function () {
     return view('login');
