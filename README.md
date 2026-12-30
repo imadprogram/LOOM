@@ -2,6 +2,12 @@
 
 Loom is a premium, fully responsive online marketplace built with **Laravel 11**, **Tailwind CSS**, and **DaisyUI**. It allows users to seamlessly buy, sell, and negotiate items within their community, supported by a robust real-time chatting system and an administrative moderation panel.
 
+## UI Preview
+
+![LOOM redesigned marketplace homepage](docs/loom-preview.png)
+
+*The redesigned landing page features an interactive search, city filters, and a clean, responsive layout.*
+
 ## 🚀 Features
 
 ### For Users
